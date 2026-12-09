@@ -69,12 +69,12 @@ class AccountController extends Controller
             'address_region' => 'nullable|string|max:120',
             'address_zip' => 'nullable|string|max:30',
             'address_country' => 'nullable|string|max:120',
-            'avatar' => 'nullable|image|mimes:jpeg,png,jpg|max:1024',
+            'avatar' => 'nullable|file|image|mimes:jpeg,png,jpg,webp|max:2048',
         ]);
 
         $user = $request->user();
 
-        if ($request->hasFile('avatar')) {
+        if ($request->hasFile('avatar') && $request->file('avatar')->isValid()) {
 
             // 🔥 Delete old avatar if exists
             if ($user->avatar && Storage::disk('public')->exists($user->avatar)) {
