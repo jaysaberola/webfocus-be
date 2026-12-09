@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rules\Password;
 use App\Support\PhMobile;
+use App\Support\StorageUrl;
 
 
 class AccountController extends Controller
@@ -46,6 +47,7 @@ class AccountController extends Controller
                 'roles' => $user->getRoleNames()->values()->all(),
                 'role_description' => $role?->description,
                 'permissions' => $user->getAllPermissions()->pluck('name')->values()->all(),
+                'avatar_url' => StorageUrl::publicAsset($user->avatar),
             ]
         ));
     }
@@ -144,6 +146,7 @@ class AccountController extends Controller
                 [
                     'role' => $user->getRoleNames()->first(),
                     'roles' => $user->getRoleNames()->values()->all(),
+                    'avatar_url' => StorageUrl::publicAsset($user->avatar),
                 ]
             ),
         ]);
