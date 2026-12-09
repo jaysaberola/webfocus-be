@@ -83,6 +83,9 @@ php artisan migrate --path=database/migrations/2026_05_10_000004_create_sales_tr
 php artisan migrate --path=database/migrations/2026_07_22_000001_create_customer_portal_tables.php --force
 php artisan migrate --path=database/migrations/2026_07_22_000002_add_reference_key_to_customer_notifications.php --force
 php artisan migrate --path=database/migrations/2026_07_22_000003_create_customer_payment_proofs_table.php --force
+
+# Admin help tour progress (fixes GET /api/cms-help/progress 500)
+php artisan migrate --path=database/migrations/2026_10_13_120000_create_cms_guide_progress_table.php --force
 ```
 
 If a migration says the table **already exists**, skip that line and run the next one.

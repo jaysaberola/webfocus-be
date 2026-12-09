@@ -5,11 +5,16 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\CmsGuideProgress;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
 
 class CmsHelpProgressController extends Controller
 {
     public function index(Request $request)
     {
+        if (!$this->tableReady()) {
+            return response()->json(['data' => []]);
+        }
+
         $rows = CmsGuideProgress::query()
             ->where('user_id', $request->user()->id)
             ->get()
@@ -21,6 +26,19 @@ class CmsHelpProgressController extends Controller
 
     public function upsert(Request $request, string $guideId)
     {
+        if (!$this->tableReady()) {
+            $guideId = $this->normalizeGuideId($guideId);
+
+            return response()->json([
+                'data' => [
+                    'guideId' => $guideId,
+                    'status' => 'in_progress',
+                    'stepIndex' => (int) $request->input('step_index', 0),
+                    'completedAt' => null,
+                ],
+            ]);
+        }
+
         $validated = $request->validate([
             'status' => ['required', 'in:not_started,in_progress,completed'],
             'step_index' => ['nullable', 'integer', 'min:0', 'max:200'],
@@ -43,6 +61,15 @@ class CmsHelpProgressController extends Controller
         );
 
         return response()->json(['data' => $this->payload($row)]);
+    }
+
+    private function tableReady(): bool
+    {
+        try {
+            return Schema::hasTable('cms_guide_progress');
+        } catch (\Throwable) {
+            return false;
+        }
     }
 
     private function normalizeGuideId(string $guideId): string

@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources\Auth;
 
+use App\Support\StorageUrl;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -15,6 +16,8 @@ class LoginResource extends JsonResource
             'mname' => $this->mname,
             'lname' => $this->lname,
             'email' => $this->email,
+            'avatar' => $this->avatar,
+            'avatar_url' => StorageUrl::publicAsset($this->avatar),
             'token' => $this->token,
             'role' => $this->getRoleNames()->first(),
             'roles' => $this->getRoleNames()->values()->all(),

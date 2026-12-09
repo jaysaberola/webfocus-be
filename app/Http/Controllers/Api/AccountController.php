@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rules\Password;
 use App\Support\PhMobile;
 use App\Support\StorageUrl;
+use Illuminate\Validation\ValidationException;
 
 
 class AccountController extends Controller
@@ -73,8 +74,15 @@ class AccountController extends Controller
         ]);
 
         $user = $request->user();
+        $avatarUploaded = false;
 
-        if ($request->hasFile('avatar') && $request->file('avatar')->isValid()) {
+        if ($request->hasFile('avatar')) {
+            $file = $request->file('avatar');
+            if (!$file->isValid()) {
+                throw ValidationException::withMessages([
+                    'avatar' => ['The avatar upload failed. Try a smaller JPG or PNG file.'],
+                ]);
+            }
 
             // 🔥 Delete old avatar if exists
             if ($user->avatar && Storage::disk('public')->exists($user->avatar)) {
@@ -82,8 +90,9 @@ class AccountController extends Controller
             }
 
             // 🔹 Store new avatar
-            $path = $request->file('avatar')->store('avatars', 'public');
+            $path = $file->store('avatars', 'public');
             $user->avatar = $path;
+            $avatarUploaded = true;
         }
 
         $user->fname = $request->fname;
@@ -125,6 +134,7 @@ class AccountController extends Controller
 
         return response()->json([
             'message' => 'Profile updated successfully',
+            'avatar_uploaded' => $avatarUploaded,
             'user' => array_merge(
                 $user->only([
                     'id',
